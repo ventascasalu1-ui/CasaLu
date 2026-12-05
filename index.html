@@ -45,7 +45,8 @@
 
     <!-- Utilidades de imágenes: se cargan antes del contenido para que el respaldo funcione desde la primera foto -->
     <script>
-        // Las fotos del catálogo viven en la carpeta pública "Casa Lu - Catalogo / Mantas Cama" de Google Drive.
+        // Las fotos del catálogo viven en la carpeta pública "Casa Lu - Catalogo" de Google Drive
+        // (subcarpetas Mantas, Sabanas, Cobertores y Cubrecolchon).
         // Se piden al servidor de imágenes de Google (lh3.googleusercontent.com), que entrega un JPEG liviano
         // redimensionado al ancho exacto que necesita cada vista. Si ese enlace fallara, se intenta la miniatura
         // oficial de Drive y, como último recurso, se muestra una imagen de respaldo con los colores de la marca.
@@ -222,10 +223,10 @@
                     <div class="lg:col-span-6">
                         <div class="relative rounded-2xl overflow-hidden shadow-lg border border-dorado-champan/30 aspect-[4/5] bg-crema-suave">
                             <img
-                                src="https://lh3.googleusercontent.com/d/1Ta_UK7IUEWoRMt57lNqsnkFokPQ-WKAm=w1200-rj-l82"
-                                srcset="https://lh3.googleusercontent.com/d/1Ta_UK7IUEWoRMt57lNqsnkFokPQ-WKAm=w800-rj-l82 800w, https://lh3.googleusercontent.com/d/1Ta_UK7IUEWoRMt57lNqsnkFokPQ-WKAm=w1200-rj-l82 1200w, https://lh3.googleusercontent.com/d/1Ta_UK7IUEWoRMt57lNqsnkFokPQ-WKAm=w1600-rj-l82 1600w"
+                                src="https://lh3.googleusercontent.com/d/1BENWqC4FJl6WiKZPPgpeuld9yJl1kHgZ=w1200-rj-l82"
+                                srcset="https://lh3.googleusercontent.com/d/1BENWqC4FJl6WiKZPPgpeuld9yJl1kHgZ=w800-rj-l82 800w, https://lh3.googleusercontent.com/d/1BENWqC4FJl6WiKZPPgpeuld9yJl1kHgZ=w1200-rj-l82 1200w, https://lh3.googleusercontent.com/d/1BENWqC4FJl6WiKZPPgpeuld9yJl1kHgZ=w1600-rj-l82 1600w"
                                 sizes="(min-width: 1024px) 870px, 167vw"
-                                data-drive-id="1Ta_UK7IUEWoRMt57lNqsnkFokPQ-WKAm"
+                                data-drive-id="1BENWqC4FJl6WiKZPPgpeuld9yJl1kHgZ"
                                 data-fallback-width="1200"
                                 alt="Dormitorio cálido vestido con textiles Casa Lu"
                                 onerror="handleImgError(this)"
@@ -432,7 +433,7 @@
                     <!-- Miniaturas de Galería -->
                     <div class="mt-4">
                         <p class="text-[11px] uppercase tracking-[0.18em] text-negro-tinta/65 mb-2.5">
-                            <span id="modal-thumbs-label">Colores y detalles de tela (haz clic para ampliar):</span> <span id="modal-photo-count" class="text-dorado-oscuro"></span>
+                            <span id="modal-thumbs-label">Colores y detalles de tela:</span> <span id="modal-photo-count" class="text-dorado-oscuro"></span>
                         </p>
                         <div id="modal-thumbnails" class="relative grid grid-cols-4 gap-2 p-1 -m-1 max-h-[12.5rem] md:max-h-[15.5rem] overflow-y-auto overscroll-contain">
                             <!-- Miniaturas generadas dinámicamente -->
@@ -471,6 +472,19 @@
                                 <!-- Lista de medidas exactas -->
                             </ul>
                         </div>
+
+                        <!-- Bloque de Especificaciones (datos del Excel) -->
+                        <div id="modal-specs-wrap" class="mt-6 hidden">
+                            <h3 class="text-xs uppercase tracking-[0.18em] font-semibold text-negro-tinta mb-3 flex items-center gap-2">
+                                <svg class="w-4 h-4 text-dorado-oscuro" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                                </svg>
+                                Especificaciones
+                            </h3>
+                            <ul id="modal-specs-list" class="space-y-2">
+                                <!-- Especificaciones del producto -->
+                            </ul>
+                        </div>
                     </div>
 
                     <!-- Único Botón Elegante: Consultar por WhatsApp -->
@@ -502,32 +516,47 @@
 
         // =====================================================================================
         // MANTAS: navegación por niveles  Tipo de manta → Colección → Diseño → Ficha del diseño
-        // Medidas oficiales copiadas de "Catalogo Sol.xlsx" (Hoja1). confirm: true marca un dato que
-        // el Excel trae con una unidad o cifra dudosa: se publica tal cual con la etiqueta "Por confirmar".
+        // Medidas y especificaciones copiadas de "Catalogo Sol.xlsx" (Hoja1). confirm: true marca un dato
+        // que el Excel trae con una cifra dudosa o que no respalda para esa presentación: se publica con
+        // la etiqueta "Por confirmar".
+        //
+        // Fotos (Drive › Casa Lu - Catalogo › Mantas). Cada diseño guarda sus fotos una sola vez:
+        //   gallery → manta para cama: En cama, En sofá, Doblada, Enrollada   (carpeta Mantas Cama)
+        //   chal    → fotos propias del chal puesto                            (carpeta Mantas Chal)
+        //   viajera → fotos propias de viaje en bus                            (carpeta Mantas Viajero)
+        // typeGallery() arma la galería de cada tipo: las mantas viajeras se representan con la foto de
+        // la manta doblada y el chal con sus fotos propias más la manta doblada y enrollada.
+        //
+        // No se publican (no son fotos de producto o repiten otra foto): Referencia_XX.png,
+        // 00_Mapa_de_modelos.png y los .txt de los kits; las copias "sin fondo"; "Cobertor - referencia
+        // telas.png" (misma foto que "Cobertor - foto empaque.png"); "Etiqueta CASA LU - referencia.png"
+        // (recorte de la etiqueta del Modelo 01); "Catálogo de mantas acogedoras.png" (collage promocional).
+        // Pendiente de revisión: "Piel de conejo chal.png" (258 px de ancho; su etiqueta muestra el
+        // teléfono 912 345 678, que no es el de Casa Lu).
         // =====================================================================================
 
-        // NIVEL 1: tipos de manta. cardView = vista de foto que representa a cada diseño dentro del tipo.
+        // NIVEL 1: tipos de manta. cardViews = vistas preferidas (en orden) para la foto de cada diseño.
         const MANTA_TYPES = [
             {
                 id: "cama",
                 name: "Mantas para cama",
                 description: "Abrigo envolvente y suavidad para vestir tu cama cada noche.",
-                cardView: "En cama",
-                cover: { collection: "chiporro", design: "hojas-beige", view: "En cama" }
+                cardViews: ["En cama"],
+                cover: { collection: "chiporro", design: "hojas-beige" }
             },
             {
                 id: "chal",
                 name: "Chal y mantillas",
                 description: "Formatos ligeros para abrigarte en el sofá o acompañar tus momentos de descanso.",
-                cardView: "En sofá",
-                cover: { collection: "chiporro", design: "beige-liso-texturizado", view: "En sofá" }
+                cardViews: ["Chal sobre los hombros", "En sofá"],
+                cover: { collection: "chiporro", design: "beige-liso-texturizado" }
             },
             {
                 id: "viajera",
                 name: "Mantas viajeras",
                 description: "Formato práctico para llevar contigo en viajes y trayectos largos.",
-                cardView: "Enrollada",
-                cover: { collection: "polar", design: "andino-marron-y-crema", view: "Enrollada" }
+                cardViews: ["Doblada", "Enrollada"],
+                cover: { collection: "polar", design: "andino-marron-y-crema" }
             }
         ];
 
@@ -537,9 +566,8 @@
             { label: "Twin", dimension: "1 1/2 plz · 1.65 × 2.20 mts aprox." }
         ];
 
-        // NIVELES 2 Y 3: colecciones y sus diseños. Las fotos de cada diseño se guardan una sola vez;
-        // "presentations" indica en qué tipo de manta aparece la colección y con qué medidas oficiales.
-        // sharedPhotos: las fotos muestran el diseño en su versión de manta para cama (se aclara en la ficha).
+        // NIVELES 2 Y 3: colecciones y sus diseños. "presentations" indica en qué tipo de manta aparece
+        // la colección, con sus medidas (sizes) y especificaciones (specs) oficiales.
         const MANTA_COLLECTIONS = [
             {
                 id: "chiporro",
@@ -550,134 +578,203 @@
                     {
                         type: "cama",
                         label: "Twin · Full",
-                        cover: { design: "beige-liso-texturizado", view: "En cama" },
+                        cover: "beige-liso-texturizado",
                         sizes: [
                             { label: "Twin", dimension: "1.65 × 2.10 mts aprox." },
-                            { label: "Full", dimension: "1.95 × 2.15 mts aprox." },
-                            { label: "Peso", dimension: "1.800 kg" }
+                            { label: "Full", dimension: "1.95 × 2.15 mts aprox." }
+                        ],
+                        specs: [
+                            { label: "Tipo", value: "Con reverso tipo cordero" },
+                            { label: "Peso", value: "1.800 kg" }
                         ]
                     },
                     {
                         type: "chal",
                         label: "Chal",
-                        sharedPhotos: true,
-                        cover: { design: "beige-liso-texturizado", view: "En sofá" },
+                        cover: "beige-liso-texturizado",
                         sizes: [
                             { label: "Chal", dimension: "1.07 × 1.70 mts" }
+                        ],
+                        specs: [
+                            { label: "Tipo", value: "Con reverso tipo cordero" }
+                        ]
+                    },
+                    {
+                        // El Excel solo registra medida de viaje para la Manta Polar: se muestran las medidas
+                        // oficiales de la colección con la etiqueta "Por confirmar".
+                        type: "viajera",
+                        label: "Twin · Full",
+                        cover: "beige-liso-texturizado",
+                        sizes: [
+                            { label: "Twin", dimension: "1.65 × 2.10 mts aprox.", confirm: true },
+                            { label: "Full", dimension: "1.95 × 2.15 mts aprox.", confirm: true }
+                        ],
+                        specs: [
+                            { label: "Tipo", value: "Con reverso tipo cordero" }
                         ]
                     }
                 ],
-                // Fotos: Drive › Casa Lu - Catalogo › Mantas Cama › Catalogo_Mantas_Chiporro
+                // Fotos: Drive › Mantas › Mantas Cama › Catalogo_Mantas_Chiporro y Mantas Chal › Catalogo_Chiporro_Chal
                 designs: [
                         {
                             id: "beige-liso-texturizado", name: "Beige liso texturizado",
                             gallery: [
-                                { id: "1X8EY1FSfId5JLgy0SbduRrDcC8jC7XGG", view: "En cama" },
-                                { id: "1dXFz5fxpbDe3jYO36kHNC_z03FcGvymq", view: "En sofá" },
-                                { id: "1BefQ1a2D30NxTvfPZ6H5IVbav74YvMDL", view: "Doblada" },
-                                { id: "1X5ypHPzgcqLWqf0XK-U2J_GVsiaANXxs", view: "Enrollada" }
+                                { id: "1COdmKchm5cGbF9IljiR6D3H2GNqmLyjQ", view: "En cama" },
+                                { id: "1UuwBnZmUNv0qcyWg3_fjdU7IW_Tu36AO", view: "En sofá" },
+                                { id: "16Z6CFCS9Ra21swRPQNR-DUn8XaxApC3G", view: "Doblada" },
+                                { id: "1XQ0yD6fy6dnm4Jw2uJPZKLelyLePTUQo", view: "Enrollada" }
+                            ],
+                            chal: [
+                                { id: "1PtnE0C5I66q-9ypffNvZRRVrrsaVxtrY", view: "Chal sobre los hombros" },
+                                { id: "1uNsJ0498yNh6dkxGaywEY0NXOkGK2ttw", view: "Chal en uso" }
                             ]
                         },
                         {
                             id: "geometrico-azul-marino", name: "Geométrico azul marino",
                             gallery: [
-                                { id: "1HTQph-YidwIOzBSNH6jZzkIMd6wcMgtO", view: "En cama" },
-                                { id: "18HEIXyUKxKsQAxlDSeQz5r9_VbL_UudY", view: "En sofá" },
-                                { id: "1jLrglevgH3XYQMbrVs0ZPDyhT0A27NW4", view: "Doblada" },
-                                { id: "1C1AyyOccRSDf9vdVXkvZPN2uDaK-_18m", view: "Enrollada" }
+                                { id: "1npEA2vhzEF6R_eC7Boe1_qjEazG38W1b", view: "En cama" },
+                                { id: "1lr4pKODIXZA1n3qsUiVbOe3pxL_vLtan", view: "En sofá" },
+                                { id: "1fAPpjUJTLP3gkSI1_vGwJXPSmhfy8lYm", view: "Doblada" },
+                                { id: "1Ldk08LT4Pv6bhQsVZdzZY1ym2u80RUPq", view: "Enrollada" }
+                            ],
+                            chal: [
+                                { id: "1mormU2zayU15caH-HvhWNGy8R3lMaxl6", view: "Chal sobre los hombros" },
+                                { id: "1yfnWayNrPKBgI8ssaQ-esaQCX3uziFmK", view: "Chal en uso" }
                             ]
                         },
                         {
                             id: "animal-print-leopardo", name: "Animal print leopardo",
                             gallery: [
-                                { id: "1stU9XRlsHM8Z1StMNgXSrN4cP4v1PGu4", view: "En cama" },
-                                { id: "1r01lGDNtMApksUKr1tKzlNHezAIYr9Hu", view: "En sofá" },
-                                { id: "1MKk6uflIM3zgPup8hUHOjoXcKeKjRU_D", view: "Doblada" },
-                                { id: "1PB8Ann-C_lvvO3v2EUiZm4W6z8lOLfr7", view: "Enrollada" }
+                                { id: "1dc1ZG7YQSIKU5FnTrsaUf1OBejGOxaXU", view: "En cama" },
+                                { id: "1XNq9E13a-tS8A2M7XfWTQtY2mD2MxA1k", view: "En sofá" },
+                                { id: "1_V2dmo69Z25nwZV7C27qOygmNst4iVFS", view: "Doblada" },
+                                { id: "1wO8VA2_cuxMNa_yuHjI2FYVbyhqbRLkj", view: "Enrollada" }
+                            ],
+                            chal: [
+                                { id: "1Kn4UqFEeoXl0705LblSGfPKVTzsiBwhJ", view: "Chal sobre los hombros" },
+                                { id: "1st3hKSl1iSpXN0_jOUPY4m_mp56mcxmk", view: "Chal en uso" }
                             ]
                         },
                         {
                             id: "corazones-rosa", name: "Corazones rosa",
                             gallery: [
-                                { id: "1dqKe32TwZJSsOydrpEPzncMEQPt-L4Lj", view: "En cama" },
-                                { id: "1pR4gIGJvFz-i2rV4ypECdKrUA6YA96Gt", view: "En sofá" },
-                                { id: "1kYaR4cBbK3wQ2AtSoXDSX9hxcikeUrUJ", view: "Doblada" },
-                                { id: "1IzAFNY4a5SxSdvYHu6FR72j_5VFqsqRf", view: "Enrollada" }
+                                { id: "1mG-p4-6WRLVUOJauavrFMhxCkDh38lFj", view: "En cama" },
+                                { id: "1CgFBpP2gFuT3uUMsE2qd7mEtkKq04R5g", view: "En sofá" },
+                                { id: "1bo6yxg9kN06oPdKjIsY1bzASrcsuipsc", view: "Doblada" },
+                                { id: "1uzTuQKnQsnr0ys27HAk9MBl8OpsCFVE7", view: "Enrollada" }
+                            ],
+                            chal: [
+                                { id: "1JvUEUOS430BLWtMvxtBVQyRbE0Iy8wt2", view: "Chal sobre los hombros" },
+                                { id: "1o8t1rfBjCwnGZdCMvrMG5VBAFmceg96B", view: "Chal en uso" }
                             ]
                         },
                         {
                             id: "geometrico-diagonal-beige", name: "Geométrico diagonal beige",
                             gallery: [
-                                { id: "1LHbazpQewgHEo7ZpXPrCBI7455w0HkDv", view: "En cama" },
-                                { id: "17Dhaop1k08VSFS39Qm19g9cKdwb8T449", view: "En sofá" },
-                                { id: "1hVuh2z-UFB8YWENomX8yNZ64U_nFLH5b", view: "Doblada" },
-                                { id: "1cwjnXu-dlyO8oe5hm2R7E1-YEYCKnZDn", view: "Enrollada" }
+                                { id: "14mkDpp3sl5-zlWtwpmqs7vXgsef_bcZ5", view: "En cama" },
+                                { id: "1Enc24mUUyrDeVRHG8MrWdqL4AdkmZS_J", view: "En sofá" },
+                                { id: "16YP3lBN_hzH9zf5YGIvwNphsDSCofeNz", view: "Doblada" },
+                                { id: "157kSfNp0WYke-VsCS4cMwfayTGdDFDoW", view: "Enrollada" }
+                            ],
+                            chal: [
+                                { id: "15EC_NTDgQz6WZt40dwgtWtqbhNr5otyZ", view: "Chal sobre los hombros" },
+                                { id: "1A4JsxQnpn9anfMKPw7gAQ0aPlbFIYV8O", view: "Chal en uso" }
                             ]
                         },
                         {
                             id: "geometrico-gris", name: "Geométrico gris",
                             gallery: [
-                                { id: "1UTdWoF3tBtUisTzTqFRS1vUdZKdaniLm", view: "En cama" },
-                                { id: "1mvDvH4MPtf2cQ4FSASM8J0SKNV_jeSZA", view: "En sofá" },
-                                { id: "10eQjILYj7GwDtucFEqswTg07z4F348Ca", view: "Doblada" },
-                                { id: "1cGSaurOhybR8LvI9Yzi3aGDETLn9c_Dr", view: "Enrollada" }
+                                { id: "1OwIsyUzhOnm_FGMkL73QTAvq99fCpkqy", view: "En cama" },
+                                { id: "1qPgiicRNHLH3vv3BYECtD22p3MXVcqkz", view: "En sofá" },
+                                { id: "1JOADGzJypL1aZCMCf7qOyY7sap7g0M67", view: "Doblada" },
+                                { id: "1Akk2cpjHKumWbc4aY51KuoRRXiTSP3Ol", view: "Enrollada" }
+                            ],
+                            chal: [
+                                { id: "1Vn30YHKmnxr_iLzK0fpxnE3UdZtQU7eb", view: "Chal sobre los hombros" },
+                                { id: "1Ga-oyivJNQq8qn3Dim0X54zErXSvDFiM", view: "Chal en uso" }
                             ]
                         },
                         {
                             id: "animal-print-jirafa", name: "Animal print jirafa",
                             gallery: [
-                                { id: "13OOXGgjkOOSfGDjdRGD7ZCYoTz2g7meD", view: "En cama" },
-                                { id: "158KN1R3XRSXnV7y0zhUyYyo-3nkXiyIf", view: "En sofá" },
-                                { id: "1pGm40IwMCxp_-3E3_I6cjO5n_Mf0ob8w", view: "Doblada" },
-                                { id: "1wA3Vy07YGbGMqtT5lA76D-74j2SnQQl9", view: "Enrollada" }
+                                { id: "1J5X3ISebEWMbB57qUbauViwQlbco4b0F", view: "En cama" },
+                                { id: "1dv0DnIurVa6mTScqokBRx4qaRlkY3C3e", view: "En sofá" },
+                                { id: "18eAdzA0pjbg2CRUx1fm6JGUsRGDntxFy", view: "Doblada" },
+                                { id: "1nmGgWaLSSFakbwhLHCBp0eYuyRiM_-pC", view: "Enrollada" }
+                            ],
+                            chal: [
+                                { id: "1tSqfoY7-uSJBebjAcjWfx5woKDwQJGGg", view: "Chal sobre los hombros" },
+                                { id: "171zns3jrYaE3j4c60SkdbCp44HD01oWI", view: "Chal en uso" }
                             ]
                         },
                         {
                             id: "hojas-verde-salvia", name: "Hojas verde salvia",
                             gallery: [
-                                { id: "1WNNM8gkUFpB8xRLlJZHTP6zG84t41s2_", view: "En cama" },
-                                { id: "14jrqIP-lCy4uWyieB9jmAy3vZnd-cfFr", view: "En sofá" },
-                                { id: "1u4Mv1OUXkWn1wsR1MUiWhPVT_C-NGfG4", view: "Doblada" },
-                                { id: "117Jki92ieDD_N56HsZW15UFYzIuD6gbs", view: "Enrollada" }
+                                { id: "1xJVYPILFMpTk3eanhjVdtywu2j7ckTLM", view: "En cama" },
+                                { id: "1XP5nveRWSIH4cmm7rbHZxeDt-e8b9H1m", view: "En sofá" },
+                                { id: "1ugpvDPpv2JhhdOpUds2E5XbmWTH-ALUY", view: "Doblada" },
+                                { id: "1qCNarhRBfBUOKtOhvMM7epDqomIni84W", view: "Enrollada" }
+                            ],
+                            chal: [
+                                { id: "1lwktKfwclUEEivn4alWyL3zI8kvPdGnD", view: "Chal sobre los hombros" },
+                                { id: "1vcKGoXgzwqXP7YeHKvzDOlTMixBdfFbC", view: "Chal en uso" }
                             ]
                         },
                         {
                             id: "hojas-beige", name: "Hojas beige",
                             gallery: [
-                                { id: "1yN4WkZkrxMArAdogufsrVWmjhyG1i82I", view: "En cama" },
-                                { id: "1ARr3GSeaYzJhslzPKqe1Qk_sRfUjSx-Z", view: "En sofá" },
-                                { id: "1lDMWZFt6wyFOG3XsVOUGW8yFk3cHzH5s", view: "Doblada" },
-                                { id: "1bowNvlj4eF5WsQilgCPPRQttT536LGkV", view: "Enrollada" }
+                                { id: "1SmxV2K20WAiicIRH5Oi4_VrgcOWzwdlw", view: "En cama" },
+                                { id: "1ruSqLuNaiK3UsIBhOPc7Hf4VNdx6vTHB", view: "En sofá" },
+                                { id: "1MTuMRMw8S3Yz8P-5Bqvwh5svldmQiMWA", view: "Doblada" },
+                                { id: "12kKG1omsJkMGQGILdiJ0k7qxzqvdsF2U", view: "Enrollada" }
+                            ],
+                            chal: [
+                                { id: "1rPl263q7Np9_LqyNeeAiE_H4uSeXiVrU", view: "Chal sobre los hombros" },
+                                { id: "1MH73NFXvhr9HmtoO_G7EQLoCFq-htNDP", view: "Chal en uso" }
                             ]
                         },
                         {
                             id: "estrellas-gris", name: "Estrellas gris",
                             gallery: [
-                                { id: "1TW1UULZ7DjUPYCsuFuDxg68fgyKzpjM-", view: "En cama" },
-                                { id: "11cq_poAbUbf9rsoYGSGgDxY83GR1aCyn", view: "En sofá" },
-                                { id: "1ZlLSCnVfz3l_97rNzslvVGOa79ZEXWZ6", view: "Doblada" },
-                                { id: "16vtO7ljWxmlodtuqfUVfaWD5725YX71G", view: "Enrollada" }
+                                { id: "1uka2AklXVgM0Z02WizJ9NEligQwN7kCn", view: "En cama" },
+                                { id: "1KHzB2PmopZF1mTkxURbd8Dclg_bql0ni", view: "En sofá" },
+                                { id: "1bJlv7Tcori79Rd5qwR2JD-aOSZnpGEJM", view: "Doblada" },
+                                { id: "16DGbNKQFe7qb-pRBQgcAAgHHH164Gu5k", view: "Enrollada" }
+                            ],
+                            chal: [
+                                { id: "1HokgF6YQ6mFkQfmUf_JY7D_Mg78OEXZh", view: "Chal sobre los hombros" },
+                                { id: "1uSnhCqqN2s0j-DDPo2_1Cr51-88w_BOT", view: "Chal en uso" }
                             ]
                         },
                         {
                             id: "huellas-azul", name: "Huellas azul",
                             gallery: [
-                                { id: "1oBxGwzczItI1DgDnmXcK8pZydPko5SSW", view: "En cama" },
-                                { id: "16Q2--R4zOplSBtw9H7Ury_fQQmIV3H0u", view: "En sofá" },
-                                { id: "154AUv-udZZI-3JfcbEAkY6hxXlr55MQ5", view: "Doblada" },
-                                { id: "1H1SetjmAbI8cgz40p031RDYx3Te-p8QP", view: "Enrollada" }
+                                { id: "1Nl5EO4xkXG3iHBNEuFExUJhRIIzoi_V7", view: "En cama" },
+                                { id: "1Cvaqr__SUcwhgySIV4PmYt5YbXwRCsk8", view: "En sofá" },
+                                { id: "1aGbrgmSnlWT0PsVVZxJv5jUvS6lojIYz", view: "Doblada" },
+                                { id: "1ui5lT_dTJDezEfA9hEQzLZh7HnYC86Gs", view: "Enrollada" }
+                            ],
+                            chal: [
+                                { id: "1lc2a_0f26X-faTKEL3WXljP_sJQRceYy", view: "Chal sobre los hombros" },
+                                { id: "1imuVXNJqXzmyHnwSTFnxObLL0WidjQVu", view: "Chal en uso" }
                             ]
                         },
                         {
                             id: "botanico-verde", name: "Botánico verde",
                             gallery: [
-                                { id: "1UEtTC8jXnsiXZTvFPzBBcg6iR6U_pjW9", view: "En cama" },
-                                { id: "1mSeeevW2TMLoW19irlRhHc_SOUyC1_7q", view: "En sofá" },
-                                { id: "1uYko9yVZE3dwfQqowAAk3CIz74HutnYY", view: "Doblada" },
-                                { id: "11oPuiRB7jfxDNhYcMtXkJBDnHVaESdO6", view: "Enrollada" }
+                                { id: "1GU1iJUz_nUXc1Mnwmjqma2hxGRDghw1G", view: "En cama" },
+                                { id: "1SvZ3rd4CV-krEFMEcCGHfMn8tNM483Bv", view: "En sofá" },
+                                { id: "1QzIXqk1OeDSRZ_By8z8wDbALQiSMct2D", view: "Doblada" },
+                                { id: "1T9mJNXbVVndj79eJwZ3mPS1PehBzwPz6", view: "Enrollada" }
+                            ],
+                            chal: [
+                                { id: "1ZlmshuZnGNiUmJSiIDFdqmfor52_SpyO", view: "Chal sobre los hombros" },
+                                { id: "1IsnEuNgw4C6Y2CvW5x8x0uq5ar7m8aQy", view: "Chal en uso" }
                             ]
                         },
                         {
+                            // PENDIENTE: este diseño no está en la carpeta nueva de Drive; sus 4 fotos están en la
+                            // papelera de Drive. Restaurarlas para que no se rompan cuando se vacíe la papelera.
                             id: "luna-dorada-azul", name: "Luna dorada azul",
                             gallery: [
                                 { id: "1yN_7R_8K8fc3Fl5fcsKempmWVgv2bzN_", view: "En cama" },
@@ -689,13 +786,19 @@
                         {
                             id: "franjas-beige-y-marron", name: "Franjas beige y marrón",
                             gallery: [
-                                { id: "1o6KC8SS7BmLrrZKoOPFVHWpCViMgsWxV", view: "En cama" },
-                                { id: "1gXuv_VWviF5GSOZtQMMfUGxpOfw-qu9d", view: "En sofá" },
-                                { id: "1YZoN23MLkZ54YfNlmiO42kb55nsGk9Io", view: "Doblada" },
-                                { id: "1D82NYEZRr30tP2R_tqdmuQBPqulAsDIb", view: "Enrollada" }
+                                { id: "18fH_EqO30DYAlQckcifcOwWtf4L3iFSM", view: "En cama" },
+                                { id: "1mDSoAYtGk8D8joMLTYk54sETU3mErZcx", view: "En sofá" },
+                                { id: "1ypF7NnZaS56gvztqOVl4KvLuogz1swwX", view: "Doblada" },
+                                { id: "14z1CiZ4DRGxey-iH_P5eTY0orB6EcIor", view: "Enrollada" }
+                            ],
+                            chal: [
+                                { id: "1OtbJ8Om0_9V5XPMZoCCJKx_sao3CY4pi", view: "Chal sobre los hombros" },
+                                { id: "1cRfpKkIfOKroH5NvY_vTRrxbcWk2XAaV", view: "Chal en uso" }
                             ]
                         },
                         {
+                            // PENDIENTE: este diseño no está en la carpeta nueva de Drive; sus 4 fotos están en la
+                            // papelera de Drive. Restaurarlas para que no se rompan cuando se vacíe la papelera.
                             id: "rayas-azul-marino-y-blanco", name: "Rayas azul marino y blanco",
                             gallery: [
                                 { id: "1mlH_EWhQhsLJfwnI5msTKzrnk4kZHeYg", view: "En cama" },
@@ -707,8 +810,14 @@
                         {
                             id: "ornamental-vino-y-gris", name: "Ornamental vino y gris",
                             gallery: [
-                                { id: "1iK_bxXRUGEYd5gS5cM9YOdcoKv1S2Aog", view: "Doblada" },
-                                { id: "1hTXJIBBTb5OzfLdyVOnl_jDFhHo64Qkq", view: "Enrollada" }
+                                { id: "1YAbaLlES1iUxHrrrdtvPBq1VTxldVitr", view: "En cama" },
+                                { id: "1c09VhALUtZLYWUE8-xQkGruTZB2Ur0um", view: "En sofá" },
+                                { id: "1wn4kmRz3iWWN_Me2hre0S_bsEeOZTcB4", view: "Doblada" },
+                                { id: "1glaP-vD9Su2DBObcNAyfSYhXoef7mU45", view: "Enrollada" }
+                            ],
+                            chal: [
+                                { id: "1f1ex56tV0O_0gfnAur_uyoJxlUKTF7aN", view: "Chal sobre los hombros" },
+                                { id: "1QAXcsl7_qeoFvRdO-hAQu5dZj4PRr-xL", view: "Chal en uso" }
                             ]
                         }
                 ]
@@ -722,102 +831,137 @@
                     {
                         type: "cama",
                         label: "Full",
-                        cover: { design: "andino-vino-y-rosa-viejo", view: "En cama" },
+                        cover: "andino-vino-y-rosa-palo",
                         sizes: [
                             { label: "Full", dimension: "1.80 × 2.10 mts" }
+                        ],
+                        specs: [
+                            { label: "Tipo", value: "Polar grueso" }
                         ]
                     },
                     {
                         type: "viajera",
                         label: "De viaje",
-                        sharedPhotos: true,
-                        cover: { design: "andino-marron-y-crema", view: "Enrollada" },
+                        cover: "andino-marron-y-crema",
                         sizes: [
                             { label: "De viaje", dimension: "1.70 × 1.80 mts" }
+                        ],
+                        specs: [
+                            { label: "Tipo", value: "Polar grueso" }
                         ]
                     }
                 ],
-                // Fotos: Drive › Casa Lu - Catalogo › Mantas Cama › Catalogo_Coleccion_Polar
+                // Fotos: Drive › Mantas › Mantas Cama › Catalogo_Coleccion_Polar y Mantas Viajero › Catalogo_Polar_Viajera
                 designs: [
                         {
                             id: "andino-vino-y-rosa-viejo", name: "Andino vino y rosa viejo",
                             gallery: [
-                                { id: "1em1_XeX86T_X8OV9J8rLsM6be43FM6-L", view: "En cama" },
-                                { id: "18ZathT9DZ4toa5NoV6WG2oWC2yEOZyvC", view: "En sofá" },
-                                { id: "1_uKXT7dVe6mh7FvcY_lwTkSv22Fa-rng", view: "Doblada" },
-                                { id: "1ECl1yJfE6Zs3DmDt57zfTrN5UHNEF7E_", view: "Enrollada" }
+                                { id: "1PyYs_5TAdYv5G6OF7t30tVVa6_sUTCXd", view: "En cama" },
+                                { id: "1kQWd5F2YR2U6n93vbNVqYUtiM1WcgOUW", view: "En sofá" },
+                                { id: "1usqIpK8aXZPiIkXwM1RNnrfqzYlbsckz", view: "Doblada" },
+                                { id: "1dWQBkCbhKnhQTaDnLuM1bnV-LMC8mpk4", view: "Enrollada" }
+                            ],
+                            viajera: [
+                                { id: "1cQkFw0qVJTx0UC4KbAxKWLwE-G7-0isE", view: "En el bus" }
                             ]
                         },
                         {
                             id: "andino-ladrillo-y-salmon", name: "Andino ladrillo y salmón",
                             gallery: [
-                                { id: "11Uhe66eDG8_eoECaUBpoD1yrjzppnPH_", view: "En cama" },
-                                { id: "1WJG1EBtLuUTKnvQo3mBnWJ8or1FdpGLv", view: "En sofá" },
-                                { id: "1SAu92PWclDLSyybgMKsTyJ-Os8u9qqV3", view: "Doblada" },
-                                { id: "1D26zh4ZSAHTtgPP9nVz-Hu7fMTFCQjgg", view: "Enrollada" }
+                                { id: "1kfSv5ZuLbd9IgpATtsvMGPqoHVg9v6L2", view: "En cama" },
+                                { id: "1zK1ljjwdQiizR7tpXKUZkPfS7XLr-ldg", view: "En sofá" },
+                                { id: "12SPcjcTMYl4K2SJDvnhZxfxv8fQ4Km8-", view: "Doblada" },
+                                { id: "111RojoDf322zvE9mmqwjQs0SD3eXvH-I", view: "Enrollada" }
+                            ],
+                            viajera: [
+                                { id: "19W7ywg06PvqopF2L4X8hGbLhtTsCH4Nw", view: "En el bus" },
+                                { id: "1ApQorsYFXU313k990-cquFcmzmRXOhX6", view: "En uso" }
                             ]
                         },
                         {
                             id: "andino-verde-botella-y-verde-agua", name: "Andino verde botella y verde agua",
                             gallery: [
-                                { id: "1M2bQf7x5EuaYnjV2yuxzhu-nxCPTuzYY", view: "En cama" },
-                                { id: "14F1Mw9pMRJpkEIpm6eBDBd2Og5HJolT0", view: "En sofá" },
-                                { id: "1mvsl3D9VcDhqPEul1AmyEPLxIQr-wuaw", view: "Doblada" },
-                                { id: "1TpE2i5skibC23aUpK-N-POvabFm4zJec", view: "Enrollada" }
+                                { id: "16hRhRRXXXrk_OUBs452WlHIA0KuUNz0L", view: "En cama" },
+                                { id: "18YLfLP6w1TjTPkHZTIiy1C40DyYZTLYh", view: "En sofá" },
+                                { id: "1TupJnG4W2EVH6yyzUdZ219XgPwKJtPZw", view: "Doblada" },
+                                { id: "13xohIl2fQlwt0tEuGIDlaDsGsDScQa1s", view: "Enrollada" }
+                            ],
+                            viajera: [
+                                { id: "121W0j14dWvEFLU_Y8v4xxpsutcglfalE", view: "En el bus" }
                             ]
                         },
                         {
                             id: "andino-azul-marino-y-celeste", name: "Andino azul marino y celeste",
                             gallery: [
-                                { id: "1uT25t3G5tyt0DCCjkG1KTcOraiRB5uQF", view: "En cama" },
-                                { id: "1iXikzVK9yTWkN4KSKB44PZB8RWSUcPRB", view: "En sofá" },
-                                { id: "1YlWJcMusflzde6cmdvTWC3FyS9r3E_KB", view: "Doblada" },
-                                { id: "16J33yJRCTpBQ-YXXFE2hIkhTRfmKknbR", view: "Enrollada" }
+                                { id: "1wkJAtz0gyziZ9TzgWhMCqJDn7n_B-swa", view: "En cama" },
+                                { id: "1E4qRQEww3K2qvNBjz1pisUCdqr6MoWRJ", view: "En sofá" },
+                                { id: "1S0wnoPDLvxwn_74i-xnwbRhGNny1dp3a", view: "Doblada" },
+                                { id: "1XFeuqsmRwkjmXKYq_kMIzuU-PrLvliFI", view: "Enrollada" }
+                            ],
+                            viajera: [
+                                { id: "1ME9u1r65juViVDVwD3l2bVtN_tGrrpSP", view: "En el bus" },
+                                { id: "13Y1DmLAXLcSoHA3VIhB9uxaZQWGPiZ1q", view: "En uso" }
                             ]
                         },
                         {
                             id: "andino-vino-y-rosa-palo", name: "Andino vino y rosa palo",
                             gallery: [
-                                { id: "1_8g8qaGoGp1IENEKtwWgYglre0ZQlf9D", view: "En cama" },
-                                { id: "1nntDojojISEDPsGg_rukrZE5whRs0slR", view: "En sofá" },
-                                { id: "19uBZpVaIuDMmfR6e_vd39Ou8XVVzygU0", view: "Doblada" },
-                                { id: "1cfs7iVr_m5NuZJUm600eYc7YCTVyUz0U", view: "Enrollada" }
+                                { id: "130orMKcFVn2TjEnkepR-1XdpqcTt6UXy", view: "En cama" },
+                                { id: "1Tt3ucVXApfQ-XNNomA6DcSz5EMmt_K8Q", view: "En sofá" },
+                                { id: "1LcaSQ10d7nnTVMhoGLcDkT_KBlgoQ4Yt", view: "Doblada" },
+                                { id: "1Chzwk5EtjtwTjybeHI2fpCo1GYMH2C91", view: "Enrollada" }
+                            ],
+                            viajera: [
+                                { id: "1tAuHzm-lx_tO3ZKPPfPPDGVPl0cL7Xx3", view: "En el bus" },
+                                { id: "1DJPOTzl_qhdVYzVs9kLWCNCR3B8-Lea6", view: "En el bus (2)" }
                             ]
                         },
                         {
                             id: "andino-azul-marino-y-blanco", name: "Andino azul marino y blanco",
                             gallery: [
-                                { id: "1_pXM1mU-pOBr0U1z3TWzU0qkt4Gx7YK3", view: "En cama" },
-                                { id: "1SlLp-fx3DJEWB3YLnKcrKWsbOrP9K8MV", view: "En sofá" },
-                                { id: "1yWVAzuH1zeEX0dnC1u74dYDcA7BjIPIt", view: "Doblada" },
-                                { id: "1tSi6hiDSVQfi69jiIg_JyqzBBT3FJvrj", view: "Enrollada" }
+                                { id: "1AWlEAmYVaq44AKNS0ibUkXQgfh58kdcT", view: "En cama" },
+                                { id: "138hL51iTIynee39osP6jMJxEry8ngN7h", view: "En sofá" },
+                                { id: "1B91yfyL7m1sK-wy1GEHeaxM7Usuhq_2d", view: "Doblada" },
+                                { id: "15Hm6CiCxXb4hCHlNbM25P2LRl6Lz3Yhn", view: "Enrollada" }
+                            ],
+                            viajera: [
+                                { id: "1g4af6542Hx2i5deUd3HFmtFZyOVERoSn", view: "En el bus" }
                             ]
                         },
                         {
                             id: "andino-fucsia-y-rosa-claro", name: "Andino fucsia y rosa claro",
                             gallery: [
-                                { id: "1FQGBsCmRRtiHGHtJiUHPI3skXC-YBFMV", view: "En cama" },
-                                { id: "1Pes2e5ZhHSCtK-eOP-e3Z66DFZ5eTcLv", view: "En sofá" },
-                                { id: "1tJkxk2eHNNL1kSEpRo2_ZzhipQ96nvdF", view: "Doblada" },
-                                { id: "1Z2w6wO8aqz1echC_f50KWJn3NjUn1Ns7", view: "Enrollada" }
+                                { id: "1vfoIZq9fvJ-AkG8rOp9DtZA5sRivic_d", view: "En cama" },
+                                { id: "1K0i-JFdT6O5zLVFSDajIuGVELLSOA8Wh", view: "En sofá" },
+                                { id: "16mlk8Gwe_ho4UYYZQTd4ofb5jNrq8zK_", view: "Doblada" },
+                                { id: "1mR2PhHAo9hCIQnacCK3beAhU3sCgyvpO", view: "Enrollada" }
+                            ],
+                            viajera: [
+                                { id: "15O7kGY2406sgcn9FkvPArST83n_KMjE0", view: "En el bus" }
                             ]
                         },
                         {
                             id: "andino-marron-y-crema", name: "Andino marrón y crema",
                             gallery: [
-                                { id: "102PkwmHD8P9y1VCRpgnkTMCNQKm1NaVt", view: "En cama" },
-                                { id: "15CUdXra_46E9TYmXGMT3cggxNsdVz6Kv", view: "En sofá" },
-                                { id: "1B258dToOy2u4s_9Sds-x6aHm6Fy-Gxst", view: "Doblada" },
-                                { id: "1KVwcQN3hxD9_a-NyVkqhDY5iyHE9a5Dc", view: "Enrollada" }
+                                { id: "1YsZD2v9_xf9MY2ykdO-j0d9oKdTgFVhz", view: "En cama" },
+                                { id: "1bXNJ0Tap7_-ntSsWYshVUogZDxSyyinh", view: "En sofá" },
+                                { id: "1OfTkE9vZb2zqxWpLns-TuxGsCQpTj8Ga", view: "Doblada" },
+                                { id: "1TQD2z_ebbZAwmXf5-QJZbYFvBsDKHmL8", view: "Enrollada" }
+                            ],
+                            viajera: [
+                                { id: "1T6ZfFs3_f-Q7-gB3AgL5LQzwg9lhLI2z", view: "En el bus" }
                             ]
                         },
                         {
                             id: "andino-chocolate-y-caramelo", name: "Andino chocolate y caramelo",
                             gallery: [
-                                { id: "1dv5T01Ni2xlHxyLruU4q4G9NYRTXjm0B", view: "En cama" },
-                                { id: "1Ip2HjyYlS1Z8Bzxr6BfGZXk03XtIl7Go", view: "En sofá" },
-                                { id: "1ImCSmDpOTZ0PIyK3QOnHCFOqgIOt4PQH", view: "Doblada" },
-                                { id: "16ZBBbTtU7_70n5UGHOCqbSyB3EJ-WAbd", view: "Enrollada" }
+                                { id: "1L5gzN9y-gujyi_xtWwWJvhzn0NHlx8xt", view: "En cama" },
+                                { id: "1tsKAwzH98UsUZ9Mu9APE98yngaL1IBey", view: "En sofá" },
+                                { id: "1GCKpF_in84i28XZUSUtiHNnZARZI0uY8", view: "Doblada" },
+                                { id: "1fzGwZfmcei_7ueXFLitiUmNJRly0S9gD", view: "Enrollada" }
+                            ],
+                            viajera: [
+                                { id: "1cwJ3cs0feHtlYKOBhZHQ00M9ksd7QQZw", view: "En el bus" }
                             ]
                         }
                 ]
@@ -831,75 +975,91 @@
                     {
                         type: "cama",
                         label: "Full / Queen",
-                        cover: { design: "floral-gris-perla", view: "En cama" },
+                        cover: "floral-gris-perla",
                         sizes: [
                             { label: "Full / Queen", dimension: "2.00 × 2.20 mts aprox." }
+                        ],
+                        specs: [
+                            { label: "Tipo", value: "Relieve tipo piel de conejo" }
+                        ]
+                    },
+                    {
+                        // El Excel solo registra medida de viaje para la Manta Polar: se muestra la medida
+                        // oficial de la colección con la etiqueta "Por confirmar".
+                        type: "viajera",
+                        label: "Full / Queen",
+                        cover: "floral-gris-perla",
+                        sizes: [
+                            { label: "Full / Queen", dimension: "2.00 × 2.20 mts aprox.", confirm: true }
+                        ],
+                        specs: [
+                            { label: "Tipo", value: "Relieve tipo piel de conejo" }
                         ]
                     }
                 ],
-                // Fotos: Drive › Casa Lu - Catalogo › Mantas Cama › Catalogo_Coleccion_Relieve
+                // Fotos: Drive › Mantas › Mantas Cama › Catalogo_Coleccion_Relieve
                 designs: [
                         {
                             id: "floral-gris-perla", name: "Floral gris perla",
                             gallery: [
-                                { id: "1Iej0f-sXfcONmCrZbYQ5h61Ps238rGiz", view: "En cama" },
-                                { id: "1BUuE9SwDzVNsaYsDEqtHNwaMttYjq2dz", view: "En sofá" },
-                                { id: "1ldrv5FduG-K5J4DGnriBzSOSCWDZX1Sn", view: "Doblada" },
-                                { id: "1eV469Vpwie2fGpZWhUNBPNs4vPmG9MwL", view: "Enrollada" }
+                                { id: "1XTnQou5kuT7LhAi6pJl1pEi2b58sjrsN", view: "En cama" },
+                                { id: "1Sw0jxgEIqgkpSLmqQgwb6VVmSQKPEie9", view: "En sofá" },
+                                { id: "1l5UNOxNsGrYTLqQ93wLsrfjIo3RlpPl8", view: "Doblada" },
+                                { id: "14EmEJgh3igqdaxSOsINBVPChG6kSHso9", view: "Enrollada" }
                             ]
                         },
                         {
                             id: "floral-rosa-palo", name: "Floral rosa palo",
                             gallery: [
-                                { id: "17Yve1mEUtDLHxgl0MfYs-4NlQnz_lJsK", view: "En cama" },
-                                { id: "12FNN6awTEE5h_uLgJLzQ8oiqpz6yba0L", view: "En sofá" },
-                                { id: "13WCbGRIf6s5qVuN87KKZbiOFWWRAfEdo", view: "Doblada" },
-                                { id: "1HxSUFvcHax4eX2TDhsVvnXz8_8zIG4GJ", view: "Enrollada" }
+                                { id: "1_uq9fmJ7VYWMgjUn5T-IuXv1PqAQGYAT", view: "En cama" },
+                                { id: "1-aOuaDBpZTsYZFFdON_DLbRd-fYY1vk8", view: "En sofá" },
+                                { id: "1WHtS2hARyeKc79TSXBG3VOnT3EvrcAsO", view: "Doblada" },
+                                { id: "1KY7E0KkuJVv4kIPGjzmGyScDGZ0IXa7X", view: "Enrollada" }
                             ]
                         },
                         {
                             id: "floral-verde-oliva", name: "Floral verde oliva",
                             gallery: [
-                                { id: "1Rb6v3XY8SOc6R8G7hmByUk03v3jS-f17", view: "En cama" },
-                                { id: "1wdDHLxZYdTwjoAOz7rB7s34Uyed1ibHw", view: "En sofá" },
-                                { id: "1hdsfUl_r-GSHICwn309QsLAcAsUFO1FX", view: "Doblada" },
-                                { id: "1nTlBmZ5l0DhSFN8tbY-8i3i4OXQi7nd_", view: "Enrollada" }
+                                { id: "1guTaHyBrInQ8t1LzVsdugenE4r_rxM3u", view: "En cama" },
+                                { id: "1JxikV9pKNtVugVj0OdXzIO-3fiTp9cdQ", view: "En sofá" },
+                                { id: "1F8lpBnjI9NE7FOnU9TknTF20OmALn6aT", view: "Doblada" },
+                                { id: "1F1LjLgV3GEFmKwZQ-n36tSVcAp2oFK07", view: "Enrollada" }
                             ]
                         },
                         {
                             id: "floral-azul", name: "Floral azul",
                             gallery: [
-                                { id: "14B6crq9MMRvgpfUMoWCtvyFSEVazKjMY", view: "En cama" },
-                                { id: "1PR3X_O8l0doExayVXldq87WaJaEmf16P", view: "En sofá" },
-                                { id: "1P70q12oAtTfzkLlz-5QZ91tjeXCjYMY1", view: "Doblada" },
-                                { id: "1pZkE_mZ1etje0f_NaqEsayZI6O9cWPmE", view: "Enrollada" }
+                                { id: "1KMyrQrOfcfK1G0Emxk9wmotsbWgsqZ4v", view: "En cama" },
+                                { id: "136lg5e73OCwnrQ9TFhn5phIaMuy5w-Py", view: "En sofá" },
+                                { id: "1-reYSgSxJPVFAUJNjpmpJ_mR4UnuJd3P", view: "Doblada" },
+                                { id: "1hhfVxETylscY_Dtfl51cno95iZv76KD-", view: "Enrollada" }
                             ]
                         },
                         {
                             id: "floral-gris-oscuro", name: "Floral gris oscuro",
                             gallery: [
-                                { id: "1Elx9NlA7zBfb0xGODLBu1OVqxR1czYBy", view: "En cama" },
-                                { id: "1t3ivcH9TMbJwHskqTaehUMkPCy6Djvjp", view: "En sofá" },
-                                { id: "1_Vs3eN3DRGTFDgxuMbgt4Gt-GNSqWZcG", view: "Doblada" },
-                                { id: "1nYFS0hjYrKnergtsBzq-qGTibk8T6vgh", view: "Enrollada" }
+                                { id: "1vqJxxYsYUZVMF48lq0b5Eny69kkGUC4r", view: "En cama" },
+                                { id: "1aYdeEFL94p1MfbrjI5EQCuK3cYcKk5FK", view: "En sofá" },
+                                { id: "1gQd20Ps6NqS83OQHnGnC-ti6iRyBfVU_", view: "Doblada" },
+                                { id: "1_ln92nNO5zUjuK8O4kHZpSIBfFeI9iv4", view: "Enrollada" }
                             ]
                         },
                         {
                             id: "floral-beige", name: "Floral beige",
                             gallery: [
-                                { id: "1Ta_UK7IUEWoRMt57lNqsnkFokPQ-WKAm", view: "En cama" },
-                                { id: "1LBKbDemqA_q5Eq5ubiDoLPM4n_yeAwRG", view: "En sofá" },
-                                { id: "1sE1PjzOGB0HnvQqICcRw7YQLIt3zcU9M", view: "Doblada" },
-                                { id: "1MxR61SXXmbRFyL5128ItMocFOSI5-s47", view: "Enrollada" }
+                                { id: "1BENWqC4FJl6WiKZPPgpeuld9yJl1kHgZ", view: "En cama" },
+                                { id: "1i0QmNEOnHnaE6L0fxwyJqst9isd5RBKe", view: "En sofá" },
+                                { id: "1VG2OZfdIk_v0UY5erOsUz5W-eDMAEDHl", view: "Doblada" },
+                                { id: "1l7u5w8lsrr7IFW-0hu57CZcHDQRExaSJ", view: "Enrollada" }
                             ]
                         },
                         {
                             id: "floral-rojo-ladrillo", name: "Floral rojo ladrillo",
                             gallery: [
-                                { id: "1Y0krUuhKrAR9motNabde5ERme_TiAuUq", view: "En cama" },
-                                { id: "1TTxNzI9KMZGu2QlCDpuC6zAzOJvevtsS", view: "En sofá" },
-                                { id: "1SG6LoFnaIBgcmAKfuuTeEF6Ka_zhcq7J", view: "Doblada" },
-                                { id: "1eV_VovWd1jYQcChZi36p_r5KHnHSxXDD", view: "Enrollada" }
+                                { id: "1cwgzEYp0JTK8dv7A0UESlfXrBJWQimS7", view: "En cama" },
+                                { id: "1i26VdrnGQ1YkWBkTEjqYQYzm3BBuwqwL", view: "En sofá" },
+                                { id: "1rviZvDEIUYBkZkPAmmm2Ys2_VZpyKTH7", view: "Doblada" },
+                                { id: "1PSvc1yUJNiEegsSiPzA5ChA9u3WgtSom", view: "Enrollada" }
                             ]
                         }
                 ]
@@ -910,16 +1070,17 @@
                 short: "Piel de Ganso",
                 description: "Manta de textura aterciopelada tipo piel de ganso.",
                 presentations: [
-                    { type: "cama", label: "Full · Twin", sizes: SIZES_PIEL_GANSO_Y_LIGA }
+                    { type: "cama", label: "Full · Twin", sizes: SIZES_PIEL_GANSO_Y_LIGA, specs: [] }
                 ],
-                // Sin fotos reales todavía: imágenes referenciales del catálogo original
+                // Fotos: Drive › Mantas › Manta de ganzo (un solo diseño, sin nombre propio)
                 designs: [
                         {
-                            id: "referencial", name: "Manta Piel de Ganso", referential: true,
+                            id: "piel-de-ganso", name: "Manta Piel de Ganso", single: true,
                             gallery: [
-                                { url: "https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=900&q=85", label: "Textura Piel de Ganso" },
-                                { url: "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=900&q=85", label: "Tono Cálido" },
-                                { url: "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=900&q=85", label: "Acabado Suave" }
+                                { id: "1_BJQ61MILVWIp5Doq2xVJNs6mjMB1NXP", view: "En cama" },
+                                { id: "1YqKDnrXoi7pSF3QFRxuuMuKmUKtCE4NC", view: "En sofá" },
+                                { id: "1vDVE9qRPUNSJIrzssROBtW1P7riHjL28", view: "Doblada" },
+                                { id: "10AV88msNDZvD_LPJSHK2uZ6zmUHN31C8", view: "Enrollada" }
                             ]
                         }
                 ]
@@ -930,14 +1091,17 @@
                 short: "Con Liga",
                 description: "Manta de diseño práctico con liga para un ajuste firme y prolijo.",
                 presentations: [
-                    { type: "cama", label: "Full · Twin", sizes: SIZES_PIEL_GANSO_Y_LIGA }
+                    { type: "cama", label: "Full · Twin", sizes: SIZES_PIEL_GANSO_Y_LIGA, specs: [] }
                 ],
-                // Sin fotos reales todavía: imagen referencial del catálogo original
+                // Fotos: Drive › Mantas › Manta con liga (un solo diseño, sin nombre propio)
                 designs: [
                         {
-                            id: "referencial", name: "Manta con Liga", referential: true,
+                            id: "con-liga", name: "Manta con Liga", single: true,
                             gallery: [
-                                { url: "https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&w=900&q=85", label: "Detalle de Ajuste" }
+                                { id: "1A4GmBWuHIsx58getWQSIltQwIU_fspLU", view: "En cama" },
+                                { id: "17O0r1hXTlcDC5BLCCfnl7v0PssgPDQ4D", view: "En sofá" },
+                                { id: "1ATGeDpUPArpYxcZNkG8pjPSim0tffUqJ", view: "Doblada" },
+                                { id: "1XSIcS8R58-NOlhy-ELuCz1-CHrni4Oqq", view: "Enrollada" }
                             ]
                         }
                 ]
@@ -954,18 +1118,23 @@
                         sizes: [
                             { label: "Chal", dimension: "1.70 × 0.70 mts aprox." },
                             { label: "Mantilla", dimension: "1.70 × 1.05 mts aprox." }
+                        ],
+                        specs: [
+                            { label: "Tipo", value: "Relieve tipo piel de conejo" }
                         ]
                     }
                 ],
-                // Sin fotos reales todavía: imágenes referenciales del catálogo original
+                // Fotos: Drive › Mantas › Mantas Chal › Catalogo_Piel_Conejo_Chal (foto en sofá) y la manta
+                // doblada y enrollada del mismo diseño en Mantas Cama › Catalogo_Coleccion_Relieve › 01_Rosa_palo
                 designs: [
                         {
-                            id: "referencial", name: "Mantilla Relieve", referential: true,
+                            id: "floral-rosa-palo", name: "Floral rosa palo",
                             gallery: [
-                                { url: "https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=900&q=85", label: "Formato Chal / Mantilla" },
-                                { url: "https://images.unsplash.com/photo-1580301762395-21ce84d00bc6?auto=format&fit=crop&w=900&q=85", label: "Suavidad Piel de Conejo" },
-                                { url: "https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?auto=format&fit=crop&w=900&q=85", label: "Arena Natural" },
-                                { url: "https://images.unsplash.com/photo-1617325247661-675ab4b64ae2?auto=format&fit=crop&w=900&q=85", label: "Detalle de Relieve" }
+                                { id: "1WHtS2hARyeKc79TSXBG3VOnT3EvrcAsO", view: "Doblada" },
+                                { id: "1KY7E0KkuJVv4kIPGjzmGyScDGZ0IXa7X", view: "Enrollada" }
+                            ],
+                            chal: [
+                                { id: "1F7XQprOyfUxAehZOTMglG0vleu961bzM", view: "En sofá" }
                             ]
                         }
                 ]
@@ -973,7 +1142,8 @@
         ];
 
         // ==================== SÁBANAS, COBERTORES Y CUBRECOLCHONES ====================
-        // Funcionan como siempre: tarjeta de producto → ficha. Medidas actualizadas desde el Excel.
+        // Tarjeta de producto → ficha. Medidas y especificaciones copiadas del Excel; fotos de Drive
+        // (carpetas Sabanas, Cobertores y Cubrecolchon). Cada producto agrupa sus fotos por modelo o color.
         const catalogData = [
             // BLOQUE 2: SÁBANAS
             {
@@ -981,15 +1151,32 @@
                 category: "Sábanas",
                 title: "Sábana Polar",
                 description: "Juego de sábana tipo polar de 4 piezas, diseñado para brindar calidez inmediata y suavidad térmica durante las noches frías.",
+                designPrefix: "modelo ",
+                designNoun: ["modelo", "modelos"],
                 sizes: [
-                    { label: "Presentación", dimension: "Tipo polar 4 piezas" },
                     { label: "Medida", dimension: "Full" }
                 ],
-                gallery: [
-                    { url: "https://images.unsplash.com/photo-1519710164239-da123dc03ef4?auto=format&fit=crop&w=900&q=85", label: "Sábana Polar 4 Pzs" },
-                    { url: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=85", label: "Textura Térmica" },
-                    { url: "https://images.unsplash.com/photo-1616627561839-074385245ff6?auto=format&fit=crop&w=900&q=85", label: "Tono Perla" },
-                    { url: "https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?auto=format&fit=crop&w=900&q=85", label: "Suavidad Polar" }
+                specs: [
+                    { label: "Tipo", value: "Polar" },
+                    { label: "Presentación", value: "4 piezas" }
+                ],
+                // Fotos: Drive › Sabanas › Modelo 01 - Azul marino y celeste y Modelo 02 - Azul marino y blanco
+                designs: [
+                    {
+                        name: "Azul marino y celeste",
+                        gallery: [
+                            { id: "1mNNCRha5YKqQA9jtuiPtLaBPMmw-NcL9", view: "En la cama" },
+                            { id: "1pMksSPuylN6_AFB1xikQBW2PCG_mMxqQ", view: "Empaque sobre la cama" },
+                            { id: "10cHQg5wnf8C9crkKCustbsAU9knr8BYo", view: "Empaque" }
+                        ]
+                    },
+                    {
+                        name: "Azul marino y blanco",
+                        gallery: [
+                            { id: "1ISeI5-Ky-3zOsWUYaTDfNHFDEDwZ8b4l", view: "En la cama y en su empaque" },
+                            { id: "1zQJ0RkI4L62PV2w3yoEWgk0oIR_gK9-I", view: "Doblada" }
+                        ]
+                    }
                 ]
             },
             {
@@ -998,18 +1185,26 @@
                 title: "Juego de Sábana 4 Pzs",
                 description: "Confeccionado en tela polialgodón fresca y resistente, con fuelle de altura hasta 30 cm para un ajuste perfecto al colchón.",
                 sizes: [
-                    { label: "Tela", dimension: "Polialgodón" },
-                    { label: "Altura de colchón", dimension: "Hasta 30 cm" },
                     { label: "Twin", dimension: "1 1/2 plaza" },
                     { label: "Full", dimension: "2 plazas" },
                     { label: "Queen", dimension: "2 1/2 plaza" },
                     { label: "King", dimension: "3 plazas" }
                 ],
-                gallery: [
-                    { url: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=85", label: "Polialgodón Marfil" },
-                    { url: "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=900&q=85", label: "Tejido Fresco" },
-                    { url: "https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?auto=format&fit=crop&w=900&q=85", label: "Arena Natural" },
-                    { url: "https://images.unsplash.com/photo-1616627561950-9f746e330187?auto=format&fit=crop&w=900&q=85", label: "Acabado Fino" }
+                specs: [
+                    { label: "Tela", value: "Polialgodón" },
+                    { label: "Presentación", value: "4 piezas" },
+                    { label: "Altura de colchón", value: "Hasta 30 cm" }
+                ],
+                // Fotos: Drive › Sabanas › Modelo 03 (Diseño Americano)
+                designs: [
+                    {
+                        name: "Diseño Americano",
+                        gallery: [
+                            { id: "1AUeemr87wrmTyaQpJkUMj1u-3Z5UEgLB", view: "En la cama" },
+                            { id: "1ikjU6QgAtk7CKnGuBOxmqpLe_qjeZoD7", view: "Caja" },
+                            { id: "1RdyYPgUAGAJmJx1EfXOA2yoc2yCk7ubI", view: "Foto de la caja" }
+                        ]
+                    }
                 ]
             },
 
@@ -1020,38 +1215,119 @@
                 title: "Juego de Cobertor 5 Pzs",
                 description: "Juego completo de cobertor de 5 piezas doble cara, ideal para vestir la cama con versatilidad, armonía y acabado impecable.",
                 sizes: [
-                    { label: "Presentación", dimension: "5 piezas doble cara" },
                     { label: "Twin", dimension: "1.80 × 2.30 mts aprox." },
                     { label: "Full", dimension: "2.10 × 2.30 mts aprox." },
                     { label: "Queen", dimension: "2.30 × 2.240 mts aprox.", confirm: true },
                     { label: "King", dimension: "2.50 × 2.60 mts aprox." }
                 ],
-                gallery: [
-                    { url: "https://images.unsplash.com/photo-1505693314120-0d443867891c?auto=format&fit=crop&w=900&q=85", label: "Cobertor Doble Cara" },
-                    { url: "https://images.unsplash.com/photo-1560185008-b033106af5c3?auto=format&fit=crop&w=900&q=85", label: "Detalle Capitonado" },
-                    { url: "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=900&q=85", label: "Set 5 Piezas" },
-                    { url: "https://images.unsplash.com/photo-1631049552057-403cdb8f9658?auto=format&fit=crop&w=900&q=85", label: "Tono Neutro" }
+                specs: [
+                    { label: "Presentación", value: "Juego de 5 piezas" },
+                    { label: "Tipo", value: "Doble cara" }
+                ],
+                // Fotos: Drive › Cobertores
+                designs: [
+                    {
+                        name: "Diseño Americano",
+                        gallery: [
+                            { id: "1JKnGTdSC4vkCQx-VUoOnP4tkapc7Qtqy", view: "En la cama" },
+                            { id: "1BOrkOJneC1cX42NLxzb7fkjt5DrKtsMr", view: "Empaques" },
+                            { id: "15ymYjrAQ42pU4K_jteZCzm_8gxHdGk9o", view: "Empaques originales" },
+                            { id: "1IstZ-uH7C2QasG9r3H9pKmIu9dSB7RA_", view: "Foto de la etiqueta" }
+                        ]
+                    }
                 ]
             },
 
-            // BLOQUE 4: CUBRECOLCHONES
+            // BLOQUE 4: CUBRECOLCHONES — navegación por niveles, igual que Mantas:
+            //   Cubrecolchones → Cubrecolchón Impermeable (slug) → Color (id) → Ficha del color
+            //   Dirección de ejemplo: #portafolio/cubrecolchones/impermeable/vino
             {
                 id: 9,
+                slug: "impermeable",
                 category: "Cubrecolchones",
-                title: "Cubrecolchón o Forro de Colchón Impermeable",
+                title: "Cubrecolchón Impermeable",
                 description: "Cubrecolchón confeccionado en material poliéster de alta protección que no traspasa el agua, manteniendo el colchón limpio y seco.",
+                designPrefix: "color ",
+                designNoun: ["color", "colores"],
+                coverDesign: "Blanco",
                 sizes: [
-                    { label: "Material", dimension: "Poliéster, no traspasa el agua" },
                     { label: "Medida", dimension: "2 plazas · Full" }
                 ],
-                gallery: [
-                    { url: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=85", label: "Protección Impermeable" },
-                    { url: "https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&w=900&q=85", label: "Ajuste Perimetral" },
-                    { url: "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=900&q=85", label: "Superficie Poliéster" },
-                    { url: "https://images.unsplash.com/photo-1631049552057-403cdb8f9658?auto=format&fit=crop&w=900&q=85", label: "Acabado Blanco" }
+                specs: [
+                    { label: "Material", value: "Poliéster" },
+                    { label: "Característica", value: "No traspasa el agua" }
+                ],
+                // Fotos: Drive › Cubrecolchon › Modelo 01 a Modelo 06 (cada color: instalado en el colchón y en su bolsa)
+                designs: [
+                    {
+                        id: "verde",
+                        name: "Verde",
+                        gallery: [
+                            { id: "1jRvEWJPLT2p1d6Hr-dhwRT9PIsPJXUtX", view: "En el colchón" },
+                            { id: "1XMkcnS5Hc0ZMI7UMVZY9H3bJ1Fj2AJPo", view: "En su bolsa" }
+                        ]
+                    },
+                    {
+                        id: "azul-marino",
+                        name: "Azul marino",
+                        gallery: [
+                            { id: "1PwQK_FA1fbjoIZWMOvluAudOqRLk-H47", view: "En el colchón" },
+                            { id: "16-bczvYuJ14YCz169ZLFJoS7l3l62KdI", view: "En su bolsa" }
+                        ]
+                    },
+                    {
+                        id: "camel",
+                        name: "Camel",
+                        gallery: [
+                            { id: "1wSRoJmIZ_TWkl6AkaI9osdQGJMTU60tE", view: "En el colchón" },
+                            { id: "17UsJRtrSQEaVbJvNU6YQjKZi2y_h1X0T", view: "En su bolsa" }
+                        ]
+                    },
+                    {
+                        id: "gris",
+                        name: "Gris",
+                        gallery: [
+                            { id: "19q8-e4QVkt56-nf8PkuK8QBPvjq2fEHg", view: "En el colchón" },
+                            { id: "1Afwq0VsWb1tlbcV17sfhBZ0fC8Vn7Erv", view: "En su bolsa" }
+                        ]
+                    },
+                    {
+                        id: "vino",
+                        name: "Vino",
+                        gallery: [
+                            { id: "1zXI9IKKcJsUutkGbyKW1NPZlDso6IXK4", view: "En el colchón" },
+                            { id: "1eBQ64GVRtriI-kaEl1g2sln4G4nBvMgo", view: "En su bolsa" }
+                        ]
+                    },
+                    {
+                        id: "blanco",
+                        name: "Blanco",
+                        gallery: [
+                            { id: "1OJHNUncBT2GFxcrBX8K557K51Hv39wmo", view: "En el colchón" },
+                            { id: "1LJ743SKkNDdd7BQuQrDMh3znmIyBX90l", view: "En su bolsa" }
+                        ]
+                    }
                 ]
             }
         ];
+
+        // Galería única de cada producto: las fotos de todos sus modelos o colores, en orden, con el nombre
+        // del modelo para la etiqueta de la miniatura, el pie de foto y el mensaje de WhatsApp.
+        catalogData.forEach(product => {
+            const multi = product.designs.length > 1;
+            product.designNoun = product.designNoun || ["diseño", "diseños"];
+            product.gallery = [];
+            product.designs.forEach(design => {
+                design.gallery.forEach(photo => {
+                    product.gallery.push(Object.assign({}, photo, {
+                        designName: design.name,
+                        design: multi ? design.name : '',
+                        tag: multi ? design.name : photo.view,
+                        caption: multi ? design.name + ' · ' + photo.view : photo.view
+                    }));
+                });
+            });
+        });
 
         const categoriesOrder = ["Mantas", "Sábanas", "Cobertores", "Cubrecolchones"];
         const CATEGORY_BY_SLUG = { mantas: "Mantas", sabanas: "Sábanas", cobertores: "Cobertores", cubrecolchones: "Cubrecolchones" };
@@ -1073,34 +1349,61 @@
         function getDesign(collection, designId) {
             return collection ? (collection.designs.find(d => d.id === designId) || null) : null;
         }
-        function isReferential(collection) {
-            return collection.designs.every(d => d.referential);
+        // Fotos que muestra un diseño dentro de cada tipo de manta
+        //   cama    → las 4 vistas de la manta para cama
+        //   chal    → fotos propias del chal + manta doblada y enrollada (sin fotos propias: las de la manta para cama)
+        //   viajera → manta doblada y enrollada (fotos de la manta para cama) + fotos propias de viaje
+        function typeGallery(design, typeId) {
+            const base = design.gallery || [];
+            const pick = views => views.map(view => base.find(photo => photo.view === view)).filter(Boolean);
+            if (typeId === 'chal' && design.chal && design.chal.length) {
+                return design.chal.concat(pick(['Doblada', 'Enrollada']));
+            }
+            if (typeId === 'viajera') {
+                const folded = pick(['Doblada', 'Enrollada']);
+                return (folded.length ? folded : base).concat(design.viajera || []);
+            }
+            return base;
         }
-        function preferredIndex(gallery, view) {
-            const index = gallery.findIndex(photo => photo.view === view);
-            return index >= 0 ? index : 0;
-        }
-        // Foto que representa a un diseño dentro de un tipo ("En cama" para cama, "En sofá" para chal…)
+        // Foto que representa a un diseño dentro de un tipo ("En cama" para cama, chal puesto para chal, doblada para viajera)
         function designCardIndex(design, typeId) {
+            const gallery = typeGallery(design, typeId);
             const type = getType(typeId);
-            return preferredIndex(design.gallery, type ? type.cardView : '');
+            const views = type ? type.cardViews : [];
+            for (const view of views) {
+                const index = gallery.findIndex(photo => photo.view === view);
+                if (index >= 0) return index;
+            }
+            return 0;
         }
-        function findPhoto(collectionId, designId, view) {
-            const design = getDesign(getCollection(collectionId), designId);
-            return design ? design.gallery[preferredIndex(design.gallery, view)] : null;
+        function designCardPhoto(design, typeId) {
+            return typeGallery(design, typeId)[designCardIndex(design, typeId)];
+        }
+        // Aclaración cuando un chal o una manta viajera se muestra con fotos de la manta para cama
+        function sharedPhotosNote(design, typeId, gallery) {
+            if (typeId === 'cama') return '';
+            const bed = design.gallery || [];
+            const shared = gallery.filter(photo => bed.includes(photo));
+            if (!shared.length) return '';
+            if (shared.length === gallery.length) return 'Las fotos muestran este diseño en su versión de manta para cama.';
+            return 'Las fotos de la manta ' + shared.map(photo => photo.view.toLowerCase()).join(' y ') +
+                ' muestran el diseño en su versión de manta para cama.';
         }
         function collectionCover(collection, typeId) {
             const presentation = getPresentation(collection, typeId);
-            if (presentation && presentation.cover) {
-                const photo = findPhoto(collection.id, presentation.cover.design, presentation.cover.view);
-                if (photo) return photo;
-            }
-            const first = collection.designs[0];
-            return first.gallery[designCardIndex(first, typeId)];
+            const design = (presentation && presentation.cover && getDesign(collection, presentation.cover)) || collection.designs[0];
+            return designCardPhoto(design, typeId);
         }
         function typeCover(type) {
-            const c = type.cover;
-            return findPhoto(c.collection, c.design, c.view) || collectionCover(collectionsForType(type.id)[0], type.id);
+            const collection = getCollection(type.cover.collection);
+            const design = collection && getDesign(collection, type.cover.design);
+            return design ? designCardPhoto(design, type.id) : collectionCover(collectionsForType(type.id)[0], type.id);
+        }
+        // Texto de cantidad: "16 diseños" o, si la colección tiene un solo diseño sin nombre propio, "4 fotos"
+        function collectionCountText(collection, typeId) {
+            const only = collection.designs.length === 1 && collection.designs[0].single ? collection.designs[0] : null;
+            return only ? plural(typeGallery(only, typeId).length, 'foto', 'fotos')
+                        : plural(collection.designs.length, 'diseño', 'diseños');
         }
         function plural(n, singular, pluralWord) {
             return n + ' ' + (n === 1 ? singular : pluralWord);
@@ -1138,9 +1441,10 @@
         // ==================== NAVEGACIÓN CON HISTORIAL (#) ====================
         // Cada nivel tiene su propia dirección, por ejemplo:
         //   #portafolio/mantas/cama/chiporro/beige-liso-texturizado
+        //   #portafolio/cubrecolchones/impermeable/vino   (producto y color usan los campos collection y design)
         // Así funcionan el botón Atrás del navegador o del celular y los enlaces directos a un diseño.
         let currentRoute = null;
-        let modalFromRoute = false;      // la ficha abierta es un diseño de Mantas (tiene dirección propia)
+        let modalFromRoute = false;      // la ficha abierta es un diseño de Mantas o un color de Cubrecolchones (tiene dirección propia)
         let modalCameFromParent = false; // se abrió desde la lista de diseños (cerrar = volver atrás)
 
         function parseRoute(hash) {
@@ -1150,6 +1454,15 @@
             const cat = CATEGORY_BY_SLUG[parts[1]];
             if (!cat) return route;
             route.cat = cat;
+            if (cat === 'Cubrecolchones') {
+                // Cubrecolchones: producto → color (como colección → diseño en Mantas)
+                const product = getLeveledProduct(parts[2]);
+                if (!product) return route;
+                route.collection = product.slug;
+                const color = getColor(product, parts[3]);
+                if (color) route.design = color.id;
+                return route;
+            }
             if (cat !== 'Mantas') return route;
             const type = getType(parts[2]);
             if (!type) return route;
@@ -1172,6 +1485,9 @@
                         parts.push(route.collection);
                         if (route.design) parts.push(route.design);
                     }
+                } else if (route.cat === 'Cubrecolchones' && route.collection) {
+                    parts.push(route.collection);
+                    if (route.design) parts.push(route.design);
                 }
             }
             return '#' + parts.join('/');
@@ -1206,7 +1522,7 @@
             if (changedView) renderPortfolio(route);
 
             if (route.design) {
-                openDesignModal(route);
+                if (route.cat === 'Cubrecolchones') openColorModal(route); else openDesignModal(route);
             } else if (wasModalOpen) {
                 hideModal();
             }
@@ -1214,10 +1530,11 @@
             if (!prev || prev.tab !== 'portafolio') {
                 // Entrada al Portafolio: se sube al inicio (o al bloque de Mantas si la dirección apunta a un nivel)
                 window.scrollTo({ top: 0, behavior: prev ? 'smooth' : 'auto' });
-                if (route.cat === 'Mantas' && route.type) setTimeout(() => revealFirstBlock(false), 150);
+                if ((route.cat === 'Mantas' && route.type) || (route.cat === 'Cubrecolchones' && route.collection)) setTimeout(() => revealFirstBlock(false), 150);
             } else if (changedView) {
                 const mantasLevelChange = route.cat === 'Mantas' && (prev.cat === 'Mantas' || route.type);
-                if (mantasLevelChange || wasModalOpen) revealFirstBlock(true);
+                const cubreLevelChange = route.cat === 'Cubrecolchones' && (prev.cat === 'Cubrecolchones' || route.collection);
+                if (mantasLevelChange || cubreLevelChange || wasModalOpen) revealFirstBlock(true);
             }
         }
         // Lleva la vista al comienzo del bloque mostrado si quedó fuera de la pantalla
@@ -1293,7 +1610,9 @@
                 ? categoriesOrder
                 : categoriesOrder.filter(c => c === route.cat);
             categoriesToRender.forEach(category => {
-                container.appendChild(category === 'Mantas' ? buildMantasBlock(route) : buildProductBlock(category));
+                container.appendChild(category === 'Mantas' ? buildMantasBlock(route)
+                    : category === 'Cubrecolchones' ? buildCubrecolchonBlock(route)
+                    : buildProductBlock(category));
             });
         }
 
@@ -1443,7 +1762,7 @@
                         alt: c.name + ' — ' + type.name,
                         kicker: p.label,
                         title: c.name,
-                        meta: isReferential(c) ? 'Imágenes referenciales' : plural(c.designs.length, 'diseño', 'diseños'),
+                        meta: collectionCountText(c, type.id),
                         hoverLabel: 'Ver diseños',
                         ariaLabel: 'Ver diseños de ' + c.name,
                         onOpen: () => openMantaCollection(type.id, c.id)
@@ -1458,17 +1777,17 @@
                     { label: collection.short, route: null }
                 ];
                 back = { label: 'Volver a colecciones', route: { tab: 'portafolio', cat: 'Mantas', type: type.id } };
-                header = blockHeaderHTML(type.name, collection.name,
-                    isReferential(collection) ? 'Imágenes referenciales' : plural(collection.designs.length, 'diseño', 'diseños'),
+                header = blockHeaderHTML(type.name, collection.name, collectionCountText(collection, type.id),
                     'Presentación: ' + presentation.label + '. ' + collection.description);
                 collection.designs.forEach(d => {
+                    const photo = designCardPhoto(d, type.id);
                     grid.appendChild(buildCard({
-                        photo: d.gallery[designCardIndex(d, type.id)],
-                        alt: collection.name + ' — ' + d.name,
+                        photo: photo,
+                        alt: collection.name + (d.single ? '' : ' — ' + d.name) + ' — ' + photo.view,
                         title: d.name,
-                        meta: d.referential ? 'Imágenes referenciales' : plural(d.gallery.length, 'foto', 'fotos'),
+                        meta: plural(typeGallery(d, type.id).length, 'foto', 'fotos'),
                         hoverLabel: 'Ver fotos y medidas',
-                        ariaLabel: 'Ver fotos y medidas de ' + (d.referential ? collection.name : collection.name + ', diseño ' + d.name),
+                        ariaLabel: 'Ver fotos y medidas de ' + (d.single ? collection.name : collection.name + ', diseño ' + d.name),
                         onOpen: () => openMantaDesign(type.id, collection.id, d.id)
                     }));
                 });
@@ -1489,7 +1808,13 @@
             return block;
         }
 
-        // Bloques de Sábanas, Cobertores y Cubrecolchones (funcionan igual que antes)
+        // Foto de portada de un producto (por defecto, la primera foto de su primer modelo)
+        function productCover(product) {
+            const name = product.coverDesign;
+            return (name && product.gallery.find(photo => photo.designName === name)) || product.gallery[0];
+        }
+
+        // Bloques de Sábanas, Cobertores y Cubrecolchones
         function buildProductBlock(category) {
             const products = catalogData.filter(item => item.category === category);
             const blockNumber = categoriesOrder.indexOf(category) + 1;
@@ -1500,12 +1825,15 @@
             const grid = document.createElement('div');
             grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8';
             products.forEach(product => {
-                const cover = product.gallery[0];
+                const cover = productCover(product);
+                const designs = product.designs.length;
+                const meta = (designs > 1 ? plural(designs, product.designNoun[0], product.designNoun[1]) + ' · ' : '') +
+                    plural(product.gallery.length, 'foto', 'fotos');
                 grid.appendChild(buildCard({
                     photo: cover,
                     alt: product.title + ' — ' + photoLabel(cover),
                     title: product.title,
-                    meta: 'Explorar detalles',
+                    meta: meta,
                     hoverLabel: 'Ver fotos y medidas',
                     ariaLabel: 'Ver fotos y medidas de ' + product.title,
                     onOpen: () => openProductModal(product.id)
@@ -1515,11 +1843,138 @@
             return block;
         }
 
+        // ==================== CUBRECOLCHONES: NAVEGACIÓN POR NIVELES ====================
+        // Nivel 1: tarjeta del producto · Nivel 2: una tarjeta por color · Nivel 3: ficha del color.
+        // Usa las mismas piezas que Mantas: direcciones #, ruta de navegación, botón para volver, tarjetas y ficha.
+        function getLeveledProduct(slug) {
+            return catalogData.find(p => p.category === 'Cubrecolchones' && p.slug && p.slug === slug) || null;
+        }
+        function getColor(product, colorId) {
+            return product ? (product.designs.find(d => d.id === colorId) || null) : null;
+        }
+        function productSizeLabel(product) {
+            return product.sizes.map(s => s.dimension).join(' / ');
+        }
+        function openCubreProduct(slug) {
+            navigate({ tab: 'portafolio', cat: 'Cubrecolchones', collection: slug });
+        }
+        function openCubreColor(slug, colorId) {
+            modalCameFromParent = !!(currentRoute && currentRoute.tab === 'portafolio' && currentRoute.cat === 'Cubrecolchones' &&
+                currentRoute.collection === slug && !currentRoute.design);
+            navigate({ tab: 'portafolio', cat: 'Cubrecolchones', collection: slug, design: colorId });
+        }
+
+        function buildCubrecolchonBlock(route) {
+            const category = 'Cubrecolchones';
+            const block = document.createElement('div');
+            block.id = 'bloque-cubrecolchones';
+            block.className = 'scroll-mt-28';
+            const blockNumber = categoriesOrder.indexOf(category) + 1;
+            const products = catalogData.filter(item => item.category === category);
+            const product = route.collection ? getLeveledProduct(route.collection) : null;
+
+            const grid = document.createElement('div');
+            grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8';
+            let crumbs = null;
+            let back = null;
+            let header = '';
+
+            if (!product) {
+                // NIVEL 1: producto de la categoría
+                if (route.cat === category) {
+                    crumbs = [
+                        { label: 'Portafolio', route: { tab: 'portafolio', cat: 'todos' } },
+                        { label: category, route: null }
+                    ];
+                }
+                header = blockHeaderHTML('Línea 0' + blockNumber, category,
+                    plural(products.length, 'pieza disponible', 'piezas disponibles'));
+                products.forEach(p => {
+                    const cover = productCover(p);
+                    grid.appendChild(buildCard({
+                        photo: cover,
+                        alt: p.title + ' — ' + cover.designName + ' — ' + cover.view,
+                        kicker: productSizeLabel(p),
+                        title: p.title,
+                        meta: plural(p.designs.length, p.designNoun[0], p.designNoun[1]),
+                        hoverLabel: 'Ver colores',
+                        ariaLabel: 'Ver colores de ' + p.title,
+                        onOpen: () => openCubreProduct(p.slug)
+                    }));
+                });
+            } else {
+                // NIVEL 2: una tarjeta por cada color, con su foto instalado en el colchón
+                crumbs = [
+                    { label: 'Portafolio', route: { tab: 'portafolio', cat: 'todos' } },
+                    { label: category, route: { tab: 'portafolio', cat: category } },
+                    { label: product.title, route: null }
+                ];
+                back = { label: 'Volver a cubrecolchones', route: { tab: 'portafolio', cat: category } };
+                header = blockHeaderHTML('Línea 0' + blockNumber + ' · ' + category, product.title,
+                    plural(product.designs.length, product.designNoun[0], product.designNoun[1]),
+                    'Medida: ' + productSizeLabel(product) + '. ' + product.description);
+                product.designs.forEach(color => {
+                    const photo = color.gallery[0];
+                    grid.appendChild(buildCard({
+                        photo: photo,
+                        alt: product.title + ' — ' + color.name + ' — ' + photo.view,
+                        title: color.name,
+                        meta: plural(color.gallery.length, 'foto', 'fotos'),
+                        hoverLabel: 'Ver fotos y medidas',
+                        ariaLabel: 'Ver fotos y medidas de ' + product.title + ', color ' + color.name,
+                        onOpen: () => openCubreColor(product.slug, color.id)
+                    }));
+                });
+            }
+
+            const body = document.createElement('div');
+            body.className = 'level-enter';
+            const navBar = (crumbs || back) ? `
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+                    ${crumbs ? breadcrumbHTML(crumbs) : '<span></span>'}
+                    ${back ? backLinkHTML(back.label, back.route) : ''}
+                </div>
+            ` : '';
+            body.innerHTML = navBar + header;
+            body.appendChild(grid);
+            block.appendChild(body);
+            wireRouteLinks(block);
+            return block;
+        }
+
+        // Ficha de un color de cubrecolchón: solo sus dos fotos (instalado y en su bolsa), medidas y especificaciones
+        function openColorModal(route) {
+            const product = getLeveledProduct(route.collection);
+            const color = getColor(product, route.design);
+            if (!product || !color) return;
+            const sizeLabel = productSizeLabel(product);
+
+            modalFromRoute = true;
+            showModal({
+                crumbs: [
+                    { label: 'Portafolio', route: { tab: 'portafolio', cat: 'todos' } },
+                    { label: product.category, route: { tab: 'portafolio', cat: product.category } },
+                    { label: product.title, route: { tab: 'portafolio', cat: product.category, collection: product.slug } },
+                    { label: color.name, route: null }
+                ],
+                title: color.name,
+                subtitle: product.title + ' · ' + sizeLabel,
+                description: product.description,
+                note: '',
+                gallery: color.gallery.map(photo => Object.assign({ design: product.title, designName: color.name, tag: photo.view, caption: photo.view }, photo)),
+                startIndex: 0,
+                sizes: product.sizes,
+                specs: product.specs || [],
+                thumbsLabel: 'Vistas de este color:',
+                whatsapp: () => `Hola Casa Lu, me gustaría consultar disponibilidad y colores de: ${product.title}, ${product.designPrefix || ''}${color.name} (${product.category} · ${sizeLabel}).`
+            });
+        }
+
         // ==================== LIGHTBOX / FICHA ====================
         let currentModal = null;   // contenido de la ficha abierta
         let currentIndex = 0;
 
-        // Ficha de un diseño de Mantas: solo las fotos de ese diseño y las medidas de su presentación
+        // Ficha de un diseño de Mantas: las fotos de ese diseño para el tipo elegido, medidas y especificaciones
         function openDesignModal(route) {
             const type = getType(route.type);
             const collection = getCollection(route.collection);
@@ -1527,61 +1982,75 @@
             const presentation = getPresentation(collection, route.type);
             if (!type || !collection || !design || !presentation) return;
 
-            let note = '';
-            if (design.referential) {
-                note = 'Imágenes referenciales.';
-            } else if (presentation.sharedPhotos) {
-                note = 'Las fotos muestran este diseño en su versión de manta para cama.';
-            }
+            const gallery = typeGallery(design, type.id);
             const crumbs = [
                 { label: 'Portafolio', route: { tab: 'portafolio', cat: 'todos' } },
                 { label: 'Mantas', route: { tab: 'portafolio', cat: 'Mantas' } },
                 { label: type.name, route: { tab: 'portafolio', cat: 'Mantas', type: type.id } },
                 { label: collection.short, route: { tab: 'portafolio', cat: 'Mantas', type: type.id, collection: collection.id } }
             ];
-            if (!design.referential) crumbs.push({ label: design.name, route: null });
+            if (!design.single) crumbs.push({ label: design.name, route: null });
 
             modalFromRoute = true;
             showModal({
                 crumbs: crumbs,
-                title: design.referential ? collection.name : design.name,
-                subtitle: design.referential ? type.name + ' · ' + presentation.label : collection.name + ' · ' + presentation.label,
+                title: design.single ? collection.name : design.name,
+                subtitle: design.single ? type.name + ' · ' + presentation.label : collection.name + ' · ' + presentation.label,
                 description: collection.description,
-                note: note,
-                gallery: design.gallery.map(photo => Object.assign({ design: design.referential ? '' : design.name }, photo)),
+                note: sharedPhotosNote(design, type.id, gallery),
+                gallery: gallery.map(photo => Object.assign({ design: design.single ? '' : design.name, tag: photo.view, caption: photo.view }, photo)),
                 startIndex: designCardIndex(design, type.id),
                 sizes: presentation.sizes,
-                thumbsLabel: design.referential ? 'Fotos (haz clic para ampliar):' : 'Vistas de este diseño (haz clic para ampliar):',
-                captionMode: 'view',
+                specs: presentation.specs || [],
+                thumbsLabel: 'Vistas de este diseño:',
                 whatsapp: () => {
-                    const detail = design.referential ? '' : ', diseño ' + design.name;
-                    return `Hola Casa Lu, me gustaría consultar disponibilidad de la ${collection.name}${detail} (${type.name} · ${presentation.label}).`;
+                    const detail = design.single ? '' : ', diseño ' + design.name;
+                    return `Hola Casa Lu, me gustaría consultar disponibilidad y colores de: ${collection.name}${detail} (${type.name} · ${presentation.label}).`;
                 }
             });
         }
 
-        // Ficha de un producto de Sábanas, Cobertores o Cubrecolchones (igual que antes)
+        // Ficha de un producto de Sábanas, Cobertores o Cubrecolchones
         function openProductModal(productId) {
             const product = catalogData.find(p => p.id === productId);
             if (!product) return;
             modalFromRoute = false;
             modalCameFromParent = false;
+            const designs = product.designs.length;
             showModal({
                 crumbs: null,
                 category: product.category,
                 title: product.title,
-                subtitle: '',
+                subtitle: designs > 1 ? plural(designs, product.designNoun[0], product.designNoun[1]) + ' disponibles' : product.designs[0].name,
                 description: product.description,
-                note: product.gallery.every(photo => !photo.id) ? 'Imágenes referenciales.' : '',
+                note: '',
                 gallery: product.gallery,
-                startIndex: 0,
+                startIndex: Math.max(0, product.gallery.indexOf(productCover(product))),
                 sizes: product.sizes,
-                thumbsLabel: 'Colores y detalles de tela (haz clic para ampliar):',
-                captionMode: 'label',
+                specs: product.specs || [],
+                thumbsLabel: 'Colores y detalles de tela:',
                 whatsapp: (photo) => {
-                    const detail = photo && photo.design ? ' — diseño ' + photo.design : '';
-                    return `Hola Casa Lu, me gustaría consultar disponibilidad y colores de: ${product.title} (${product.category})${detail}.`;
+                    const detail = photo && photo.designName ? ', ' + (product.designPrefix || '') + photo.designName : '';
+                    return `Hola Casa Lu, me gustaría consultar disponibilidad y colores de: ${product.title}${detail} (${product.category}).`;
                 }
+            });
+        }
+
+        // Filas de "Medidas disponibles" y "Especificaciones" (los datos dudosos del Excel llevan "Por confirmar")
+        function fillInfoList(listId, rows) {
+            const list = document.getElementById(listId);
+            list.innerHTML = '';
+            rows.forEach(row => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center justify-between gap-3 text-xs sm:text-sm py-2 px-3.5 rounded-xl bg-crema-suave/70 border border-dorado-champan/25';
+                const flag = row.confirm
+                    ? ' <span class="inline-block align-middle ml-1 text-[9px] uppercase tracking-[0.14em] text-dorado-oscuro border border-dorado-champan/60 rounded px-1.5 py-0.5 whitespace-nowrap">Por confirmar</span>'
+                    : '';
+                li.innerHTML = `
+                    <span class="font-medium text-negro-tinta tracking-wide shrink-0">${escapeAttr(row.label)}</span>
+                    <span class="text-negro-tinta/80 font-light text-right">${escapeAttr(row.value)}${flag}</span>
+                `;
+                list.appendChild(li);
             });
         }
 
@@ -1611,7 +2080,7 @@
             noteEl.classList.toggle('hidden', !cfg.note);
             document.getElementById('modal-thumbs-label').textContent = cfg.thumbsLabel;
 
-            // Miniaturas de la galería (con el nombre de la vista en las fichas de Mantas)
+            // Miniaturas de la galería (con la vista o el modelo de cada foto)
             const thumbsContainer = document.getElementById('modal-thumbnails');
             thumbsContainer.innerHTML = '';
             thumbsContainer.scrollTop = 0;
@@ -1623,8 +2092,9 @@
                 thumbBtn.setAttribute('aria-label', 'Ver foto: ' + label);
                 thumbBtn.onclick = () => showPhoto(index);
                 thumbBtn.className = 'thumb-btn relative aspect-square rounded-lg overflow-hidden border border-dorado-champan/40 focus:outline-none transition-all opacity-80 hover:opacity-100';
-                const viewTag = cfg.captionMode === 'view' && photo.view
-                    ? `<span class="absolute inset-x-0 bottom-0 bg-crema-lino/85 text-[9px] sm:text-[10px] uppercase tracking-[0.04em] sm:tracking-[0.12em] text-negro-tinta text-center py-0.5 truncate">${escapeAttr(photo.view)}</span>`
+                const tag = photo.tag || photo.view || '';
+                const viewTag = tag
+                    ? `<span class="absolute inset-x-0 bottom-0 bg-crema-lino/85 text-[9px] sm:text-[10px] uppercase tracking-[0.04em] sm:tracking-[0.12em] text-negro-tinta text-center py-0.5 truncate">${escapeAttr(tag)}</span>`
                     : '';
                 thumbBtn.innerHTML = `
                     <img ${imgAttrs(photo, 'thumb')} alt="${escapeAttr(label)}" loading="lazy" decoding="async" class="w-full h-full object-cover">
@@ -1637,21 +2107,11 @@
             document.getElementById('modal-prev').classList.toggle('hidden', total < 2);
             document.getElementById('modal-next').classList.toggle('hidden', total < 2);
 
-            // Medidas disponibles (los datos dudosos del Excel llevan la etiqueta "Por confirmar")
-            const sizesList = document.getElementById('modal-sizes-list');
-            sizesList.innerHTML = '';
-            cfg.sizes.forEach(size => {
-                const li = document.createElement('li');
-                li.className = 'flex items-center justify-between gap-3 text-xs sm:text-sm py-2 px-3.5 rounded-xl bg-crema-suave/70 border border-dorado-champan/25';
-                const flag = size.confirm
-                    ? ' <span class="inline-block align-middle ml-1 text-[9px] uppercase tracking-[0.14em] text-dorado-oscuro border border-dorado-champan/60 rounded px-1.5 py-0.5 whitespace-nowrap">Por confirmar</span>'
-                    : '';
-                li.innerHTML = `
-                    <span class="font-medium text-negro-tinta tracking-wide shrink-0">${escapeAttr(size.label)}</span>
-                    <span class="text-negro-tinta/80 font-light text-right">${escapeAttr(size.dimension)}${flag}</span>
-                `;
-                sizesList.appendChild(li);
-            });
+            // Medidas disponibles y especificaciones del Excel
+            fillInfoList('modal-sizes-list', (cfg.sizes || []).map(s => ({ label: s.label, value: s.dimension, confirm: s.confirm })));
+            const specs = cfg.specs || [];
+            fillInfoList('modal-specs-list', specs);
+            document.getElementById('modal-specs-wrap').classList.toggle('hidden', !specs.length);
 
             // Mostrar la ficha (con una entrada suave)
             const modal = document.getElementById('product-modal');
@@ -1733,7 +2193,7 @@
             }
             mainImg.src = s.src;
             mainImg.alt = (currentModal ? currentModal.title + ' — ' : '') + label;
-            caption.textContent = currentModal && currentModal.captionMode === 'view' && photo.view ? photo.view : label;
+            caption.textContent = photo.caption || photo.view || label;
         }
 
         function isModalOpen() {
@@ -1748,7 +2208,8 @@
             modalFromRoute = false;
             modalCameFromParent = false;
         }
-        // Cerrar: en las fichas de Mantas se vuelve a la lista de diseños sin desordenar el historial
+        // Cerrar: en las fichas de Mantas (o de un color de Cubrecolchones) se vuelve a la lista de diseños
+        // (o de colores) sin desordenar el historial
         function closeModal() {
             if (modalFromRoute && currentRoute && currentRoute.design) {
                 if (modalCameFromParent) {
@@ -1801,6 +2262,9 @@
         // Inicializar: vista según la dirección (#) actual y respuesta a los botones Atrás / Adelante
         window.addEventListener('hashchange', applyRoute);
         window.addEventListener('DOMContentLoaded', () => {
+            // Contador del filtro "Todos": colecciones de mantas + productos de las demás líneas
+            const allPill = document.querySelector('.cat-pill[data-cat="todos"]');
+            if (allPill) allPill.textContent = 'Todos (' + (MANTA_COLLECTIONS.length + catalogData.length) + ')';
             applyRoute();
         });
     </script>
